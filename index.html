@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>POS Cloud System – v3</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- html2canvas for JPEG export -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>POS Cloud System <span class="badge">v3 – Invoice + JPEG/PDF Export</span></h1>
+    <nav class="tabs">
+      <button class="tab is-active" data-tab="orders">Orders</button>
+      <button class="tab" data-tab="catalog">Product Catalog</button>
+      <button class="tab" data-tab="settings">Settings</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Orders TAB -->
+    <section class="tab-pane is-active" id="pane-orders">
+      <section class="card">
+        <h2>New Order</h2>
+        <form id="orderForm" class="grid-form">
+          <div class="field">
+            <label for="orderCode">OC (Order Code)</label>
+            <input id="orderCode" type="text" placeholder="e.g., OC-0001" />
+          </div>
+
+          <div class="field">
+            <label for="orderDate">Order Date</label>
+            <input id="orderDate" type="date" />
+          </div>
+
+          <div class="field">
+            <label for="status">ORDER STATUS</label>
+            <div class="segmented" role="group" aria-label="Order status">
+              <input type="radio" name="status" id="stP" value="P" checked />
+              <label for="stP" title="Pending" class="seg seg-p">P</label>
+              <input type="radio" name="status" id="stO" value="O" />
+              <label for="stO" title="Ordered" class="seg seg-o">O</label>
+              <input type="radio" name="status" id="stD" value="D" />
+              <label for="stD" title="Delivered" class="seg seg-d">D</label>
+              <input type="radio" name="status" id="stI" value="I" />
+              <label for="stI" title="In Progress" class="seg seg-i">I</label>
+              <input type="radio" name="status" id="stR" value="R" />
+              <label for="stR" title="Returned" class="seg seg-r">R</label>
+              <input type="radio" name="status" id="stT" value="T" />
+              <label for="stT" title="Terminated" class="seg seg-t">T</label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="pageName">Page Name</label>
+            <input id="pageName" type="text" placeholder="Facebook Page" />
+          </div>
+
+          <div class="field">
+            <label for="staffIdSel">Staff ID</label>
+            <select id="staffIdSel"></select>
+          </div>
+
+          <div class="field">
+            <label for="deliveryYN">Delivery</label>
+            <select id="deliveryYN">
+              <option value="Y">Yes</option>
+              <option value="N" selected>No (Pickup)</option>
+            </select>
+          </div>
+
+          <div class="field" id="deliveryCompanyField" style="display:none;">
+            <label for="deliveryCompanySel">Delivery Company</label>
+            <select id="deliveryCompanySel"></select>
+          </div>
+
+          <div class="field">
+            <label for="fbName">Facebook Acc Name</label>
+            <input id="fbName" type="text" />
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="field">
+            <label for="custName">Customer Name</label>
+            <input id="custName" type="text" required />
+          </div>
+          <div class="field span-2">
+            <label for="custAddress">Customer Address</label>
+            <input id="custAddress" type="text" />
+          </div>
+          <div class="field">
+            <label for="custPhone">Phone No</label>
+            <input id="custPhone" type="tel" />
+          </div>
+          <div class="field">
+            <label for="paymentStatus">Payment Status</label>
+            <select id="paymentStatus">
+              <option value="Unpaid">Unpaid</option>
+              <option value="Deposit">Deposit</option>
+              <option value="Partial">Partial</option>
+              <option value="Paid">Paid</option>
+              <option value="COD">COD</option>
+              <option value="COD Plus">COD Plus</option>
+              <option value="Refunded">Refunded</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="field">
+            <label for="productCode">Product Code</label>
+            <input id="productCode" type="text" placeholder="Type to auto-fill…" />
+          </div>
+          <div class="field span-2">
+            <label for="productName">Product Name</label>
+            <input id="productName" type="text" />
+          </div>
+          <div class="field">
+            <label for="colour">Colour</label>
+            <input id="colour" type="text" />
+          </div>
+          <div class="field">
+            <label for="size">Size</label>
+            <input id="size" type="text" />
+          </div>
+
+          <div class="field">
+            <label for="qty">Qty Amount</label>
+            <input id="qty" type="number" min="1" step="1" placeholder="e.g., 1" />
+          </div>
+          <div class="field">
+            <label for="salePrice">Sale Price</label>
+            <input id="salePrice" type="number" min="0" step="0.01" placeholder="e.g., 1000" />
+          </div>
+          <div class="field">
+            <label for="discount">Discount</label>
+            <input id="discount" type="number" min="0" step="0.01" placeholder="e.g., 0" />
+          </div>
+          <div class="field">
+            <label for="deliveryFee">Delivery Fee</label>
+            <input id="deliveryFee" type="number" min="0" step="0.01" placeholder="e.g., 0" />
+          </div>
+          <div class="field">
+            <label for="initialPayment">Initial Payment</label>
+            <input id="initialPayment" type="number" min="0" step="0.01" placeholder="e.g., 0" />
+          </div>
+
+          <div class="field span-2">
+            <label>Product Image (Auto/Manual)</label>
+            <div class="img-row">
+              <input id="productImageUrl" type="url" placeholder="Image URL (auto)" />
+              <input id="productImageFile" type="file" accept="image/*" />
+            </div>
+            <div class="img-preview">
+              <img id="productPreview" alt="Product image preview" />
+            </div>
+          </div>
+
+          <div class="field span-2">
+            <label for="remark">Remark</label>
+            <textarea id="remark" rows="2" placeholder="Any note…"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="grandTotal" class="calc">Grand Total</label>
+            <input id="grandTotal" type="text" class="readonly" readonly />
+          </div>
+          <div class="field">
+            <label for="total" class="calc">Total</label>
+            <input id="total" type="text" class="readonly" readonly />
+          </div>
+          <div class="field">
+            <label for="balanceDue" class="calc">Balance Due</label>
+            <input id="balanceDue" type="text" class="readonly" readonly />
+          </div>
+
+          <div class="form-actions">
+            <button type="button" id="btnCalculate">Calculate</button>
+            <button type="submit" id="btnSave">Save (Local)</button>
+            <button type="button" id="btnClear">Clear Form</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="flex-between">
+          <h2>Orders</h2>
+          <div class="actions">
+            <button id="btnExport">Export CSV</button>
+            <button id="btnClearAll">Clear All (Local)</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="ordersTable">
+            <thead>
+              <tr>
+                <th>OC</th>
+                <th>Status</th>
+                <th>Customer</th>
+                <th>Phone</th>
+                <th>Product</th>
+                <th>Qty</th>
+                <th>Sale</th>
+                <th>Discount</th>
+                <th>Delivery</th>
+                <th>Grand</th>
+                <th>Initial</th>
+                <th>Total</th>
+                <th>Balance</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="ordersBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Reports (Daily / Monthly)</h2>
+        <div class="report-controls">
+          <label>From <input type="date" id="repFrom"></label>
+          <label>To <input type="date" id="repTo"></label>
+          <button id="btnRunReport">Run Report</button>
+        </div>
+        <div class="report-grid">
+          <div class="report-box"><div class="label">Orders</div><div id="rpOrders" class="val">0</div></div>
+          <div class="report-box"><div class="label">Qty</div><div id="rpQty" class="val">0</div></div>
+          <div class="report-box"><div class="label">Sale Amount</div><div id="rpSale" class="val">0</div></div>
+          <div class="report-box"><div class="label">Discount</div><div id="rpDiscount" class="val">0</div></div>
+          <div class="report-box"><div class="label">Delivery Fee</div><div id="rpDelivery" class="val">0</div></div>
+          <div class="report-box"><div class="label">Grand Total</div><div id="rpGrand" class="val">0</div></div>
+          <div class="report-box"><div class="label">Initial Payment</div><div id="rpInitial" class="val">0</div></div>
+          <div class="report-box"><div class="label">Final Total</div><div id="rpTotal" class="val">0</div></div>
+          <div class="report-box"><div class="label">Balance Due</div><div id="rpBalance" class="val">0</div></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- Catalog TAB -->
+    <section class="tab-pane" id="pane-catalog">
+      <section class="card">
+        <h2>Product Catalog</h2>
+        <form id="catalogForm" class="grid-form">
+          <div class="field">
+            <label for="ctCode">Product Code</label>
+            <input id="ctCode" type="text" placeholder="e.g., SKU-001" required />
+          </div>
+          <div class="field span-2">
+            <label for="ctName">Product Name</label>
+            <input id="ctName" type="text" required />
+          </div>
+          <div class="field">
+            <label for="ctPrice">Default Sale Price</label>
+            <input id="ctPrice" type="number" min="0" step="0.01" placeholder="e.g., 1000" required />
+          </div>
+          <div class="field span-2">
+            <label>Image (URL or Upload)</label>
+            <div class="img-row">
+              <input id="ctImageUrl" type="url" placeholder="https://…" />
+              <input id="ctImageFile" type="file" accept="image/*" />
+            </div>
+            <div class="img-preview">
+              <img id="ctPreview" alt="Catalog image preview" />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" id="ctSave">Save Product</button>
+            <button type="button" id="ctClear">Clear</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Catalog List</h2>
+        <div class="table-wrap">
+          <table id="catalogTable">
+            <thead>
+              <tr><th>Code</th><th>Name</th><th>Price</th><th>Image</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="catalogBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- Settings TAB -->
+    <section class="tab-pane" id="pane-settings">
+      <section class="card">
+        <h2>Invoice Settings</h2>
+        <form id="settingsForm" class="grid-form">
+          <div class="field span-2">
+            <label for="bizName">Business Name</label>
+            <input id="bizName" type="text" placeholder="Your Shop Name" />
+          </div>
+          <div class="field span-2">
+            <label for="bizAddress">Business Address</label>
+            <input id="bizAddress" type="text" placeholder="Address / Phone" />
+          </div>
+          <div class="field span-2">
+            <label>Logo (URL or Upload)</label>
+            <div class="img-row">
+              <input id="logoUrl" type="url" placeholder="https://… (optional)" />
+              <input id="logoFile" type="file" accept="image/*" />
+            </div>
+            <div class="img-preview small">
+              <img id="logoPreview" alt="Logo preview" />
+            </div>
+          </div>
+          <div class="field span-2">
+            <label for="staffIds">Staff IDs (comma-separated)</label>
+            <input id="staffIds" type="text" placeholder="e.g., ST001, ST002, ST003" />
+          </div>
+          <div class="field span-2">
+            <label for="deliveryCompanies">Delivery Companies (comma-separated)</label>
+            <input id="deliveryCompanies" type="text" placeholder="e.g., Ninja Van, Kerry, Flash, J&T" />
+          </div>
+          <div class="field span-2">
+            <label for="thanksMsg">Thank-you Message</label>
+            <input id="thanksMsg" type="text" placeholder="ကျွန်ုပ်တို့ဆိုင်ကို ယုံကြည်ရွေးချယ်သည့်အတွက် ကျေးဇူးတင်ပါတယ်။" />
+          </div>
+          <div class="form-actions">
+            <button type="submit" id="setSave">Save Settings</button>
+            <button type="button" id="setClear">Clear</button>
+          </div>
+        </form>
+      </section>
+    </section>
+  </main>
+
+  <!-- Hidden invoice template -->
+  <div id="invoiceWrapper" class="invoice-wrapper" style="display:none;">
+    <div id="invoice" class="invoice">
+      <header class="inv-head">
+        <div class="inv-brand">
+          <img id="invLogo" class="inv-logo" alt="Logo" />
+          <div>
+            <div id="invBizName" class="inv-title">Business Name</div>
+            <div id="invBizAddress" class="inv-sub">Address / Phone</div>
+          </div>
+        </div>
+        <div class="inv-meta">
+          <div><strong>Invoice</strong></div>
+          <div id="invCode">#</div>
+          <div id="invDate">YYYY-MM-DD</div>
+          <div id="invStaff">Staff: -</div>
+          <div id="invDelv">Delivery: -</div>
+        </div>
+      </header>
+      <section class="inv-party">
+        <div><strong>Bill To:</strong> <span id="invCustName"></span></div>
+        <div id="invCustAddress"></div>
+        <div id="invCustPhone"></div>
+      </section>
+      <section class="inv-items">
+        <table>
+          <thead>
+            <tr><th>Product</th><th>Code</th><th>Color</th><th>Size</th><th>Qty</th><th>Price</th><th>Discount</th><th>Delivery Fee</th><th>Total</th></tr>
+          </thead>
+          <tbody id="invBody"></tbody>
+        </table>
+      </section>
+      <section class="inv-remark"><strong>Remark:</strong> <span id="invRemark"></span></section>
+      <section class="inv-thanks" id="invThanks">Thank you for your purchase!</section>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
